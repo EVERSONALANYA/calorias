@@ -125,10 +125,19 @@ document.addEventListener('DOMContentLoaded', function() {
             formData.append('image', selectedFile);
 
             // Enviar al servidor
-            const response = await fetch('/analyze', {
-                method: 'POST',
-                body: formData
-            });
+           // Archivo: script.js (en tu GitHub Pages)
+
+// Define tu URL de Vercel como una constante al inicio de la función (o al inicio del script)
+            const VERCEL_API_URL = 'https://calorias-ovekqyyxi-eversonalanyas-projects.vercel.app/api/analyze'; 
+
+// ...
+// Buscamos esta sección:
+            // Enviar al servidor
+            const response = await fetch(VERCEL_API_URL, { // <-- ¡CAMBIO REALIZADO!
+                method: 'POST',
+                body: formData
+            });
+// ...
 
             const data = await response.json();
 
