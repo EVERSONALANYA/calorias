@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Calorías con IA</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-green-50 to-blue-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-utensils text-green-600"></i> Contador de Calorías con IA
+            </h1>
+            <p class="text-gray-600">Sube una foto de tu comida y obtén un análisis nutricional instantáneo</p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="max-w-4xl mx-auto">
+            <!-- Upload Section -->
+            <div class="bg-white rounded-lg shadow-lg p-8 mb-6">
+                <div class="mb-6">
+                    <label for="imageUpload" class="block text-lg font-semibold text-gray-700 mb-4">
+                        <i class="fas fa-camera mr-2"></i> Selecciona una imagen de tu comida
+                    </label>
+                    
+                    <!-- Drag and Drop Area -->
+                    <div id="dropZone" class="border-4 border-dashed border-gray-300 rounded-lg p-12 text-center cursor-pointer hover:border-green-500 transition duration-300">
+                        <i class="fas fa-cloud-upload-alt text-6xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600 mb-2">Arrastra y suelta una imagen aquí</p>
+                        <p class="text-gray-400 text-sm mb-4">o</p>
+                        <label for="imageUpload" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg cursor-pointer inline-block transition duration-200">
+                            <i class="fas fa-folder-open mr-2"></i> Seleccionar archivo
+                        </label>
+                        <input type="file" id="imageUpload" accept="image/*" class="hidden">
+                    </div>
+                </div>
+
+                <!-- Image Preview -->
+                <div id="imagePreview" class="hidden mb-6">
+                    <p class="text-sm font-semibold text-gray-700 mb-2">Vista previa:</p>
+                    <div class="relative">
+                        <img id="previewImg" src="" alt="Preview" class="w-full h-auto rounded-lg shadow-md max-h-96 object-contain">
+                        <button id="removeImage" class="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analyze Button -->
+                <button id="analyzeBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-lg transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed hidden">
+                    <i class="fas fa-brain mr-2"></i> Analizar con IA
+                </button>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="hidden mt-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <span id="errorText"></span>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div id="loading" class="hidden bg-white rounded-lg shadow-lg p-8 text-center">
+                <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-green-500 mx-auto mb-4"></div>
+                <p class="text-gray-700 font-semibold">Analizando tu comida con IA...</p>
+                <p class="text-gray-500 text-sm mt-2">Esto puede tomar unos segundos</p>
+            </div>
+
+            <!-- Results -->
+            <div id="results" class="hidden bg-white rounded-lg shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                    <i class="fas fa-chart-pie text-green-600 mr-2"></i> Análisis Nutricional
+                </h2>
+
+                <!-- Demo Mode Warning -->
+                <div id="demoWarning" class="hidden mb-6 p-4 bg-yellow-100 border border-yellow-400 text-yellow-800 rounded-lg">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <span id="demoText"></span>
+                </div>
+
+                <!-- Total Calories -->
+                <div class="bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg p-6 mb-6 text-center">
+                    <p class="text-lg mb-2">Calorías Totales</p>
+                    <p class="text-5xl font-bold" id="totalCalories">0</p>
+                    <p class="text-sm mt-2">kcal</p>
+                </div>
+
+                <!-- Food Items -->
+                <div id="foodItems" class="space-y-4 mb-6">
+                    <!-- Items will be inserted here dynamically -->
+                </div>
+
+                <!-- Notes -->
+                <div id="notesSection" class="hidden bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <p class="text-sm text-gray-700">
+                        <i class="fas fa-sticky-note text-blue-500 mr-2"></i>
+                        <strong>Notas:</strong> <span id="notesText"></span>
+                    </p>
+                </div>
+
+                <!-- New Analysis Button -->
+                <button id="newAnalysisBtn" class="w-full mt-6 bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200">
+                    <i class="fas fa-redo mr-2"></i> Analizar otra imagen
+                </button>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="max-w-4xl mx-auto mt-8 bg-white rounded-lg shadow-lg p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-info-circle text-blue-600 mr-2"></i> ¿Cómo funciona?
+            </h3>
+            <div class="grid md:grid-cols-3 gap-4 text-center">
+                <div class="p-4">
+                    <i class="fas fa-camera text-4xl text-green-600 mb-3"></i>
+                    <h4 class="font-semibold mb-2">1. Toma una foto</h4>
+                    <p class="text-sm text-gray-600">Captura o sube una imagen de tu comida</p>
+                </div>
+                <div class="p-4">
+                    <i class="fas fa-brain text-4xl text-blue-600 mb-3"></i>
+                    <h4 class="font-semibold mb-2">2. IA analiza</h4>
+                    <p class="text-sm text-gray-600">Nuestra IA identifica los alimentos y nutrientes</p>
+                </div>
+                <div class="p-4">
+                    <i class="fas fa-chart-bar text-4xl text-purple-600 mb-3"></i>
+                    <h4 class="font-semibold mb-2">3. Obtén resultados</h4>
+                    <p class="text-sm text-gray-600">Recibe un análisis detallado de calorías y macros</p>
+                </div>
+            </div>
+            
+            <div class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p class="text-sm text-gray-700">
+                    <i class="fas fa-exclamation-triangle text-yellow-600 mr-2"></i>
+                    <strong>Nota:</strong> Para usar la funcionalidad completa con IA, necesitas configurar una API key de OpenAI en el archivo <code class="bg-gray-200 px-2 py-1 rounded">.env</code>. Sin ella, la aplicación funcionará en modo demo con datos de ejemplo.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

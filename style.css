@@ -1,0 +1,89 @@
+/* Estilos personalizados */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Estilos para la zona de drop */
+#dropZone {
+    transition: all 0.3s ease;
+}
+
+#dropZone:hover {
+    background-color: rgba(16, 185, 129, 0.05);
+}
+
+/* Estilos para la imagen de preview */
+#previewImg {
+    transition: transform 0.3s ease;
+}
+
+/* Estilos para los botones */
+button {
+    transition: all 0.2s ease;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* Estilos para las tarjetas de resultados */
+#foodItems > div {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Estilos para el loading spinner */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* Estilos responsivos */
+@media (max-width: 768px) {
+    .container {
+        padding: 1rem;
+    }
+    
+    #dropZone {
+        padding: 2rem;
+    }
+    
+    #dropZone i {
+        font-size: 3rem;
+    }
+}
+
+/* Estilos para el código */
+code {
+    font-family: 'Courier New', Courier, monospace;
+}
+
+/* Mejoras visuales */
+.shadow-lg {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Transiciones suaves */
+* {
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
